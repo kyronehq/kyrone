@@ -22,12 +22,13 @@
 <link rel="stylesheet" href="/providers.css">
 <link rel="stylesheet" href="/pages.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/token.css">
 </head>
 <body class="page">
 <header class="nav solid">
   <a class="brand" href="/"><img src="/img/logo-dark.png" alt=""><span>Kyrone</span></a>
   <nav class="nav-links"><a href="/#status">Status</a><a href="/providers.html">For providers</a></nav>
-  <a class="btn btn-dark" href="/#status">All results</a>
+  <div class="nav-right"><div class="nav-social js-social"></div><a class="btn btn-dark" href="/#status">All results</a></div>
 </header>
 
 <main class="pg">
@@ -109,5 +110,6 @@ else {
   }
 }
 </script>
+<script src="/token.js" type="module"></script>
 </body>
 </html>

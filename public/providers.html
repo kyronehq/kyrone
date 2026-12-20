@@ -23,12 +23,13 @@
 <link rel="stylesheet" href="/providers.css">
 <link rel="stylesheet" href="/pages.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/token.css">
 </head>
 <body class="page">
 <header class="nav solid">
   <a class="brand" href="/"><img src="/img/logo-dark.png" alt=""><span>Kyrone</span></a>
   <nav class="nav-links"><a href="/#how">How it works</a><a href="/#status">Status</a></nav>
-  <button class="btn btn-dark js-connect" type="button">Connect wallet</button>
+  <div class="nav-right"><div class="nav-social js-social"></div><button class="btn btn-dark js-connect" type="button">Connect wallet</button></div>
 </header>
 
 <main class="pg">
@@ -183,5 +184,6 @@ $('.js-dispute').addEventListener('click', () => {
   send('Dispute', () => verdicts.dispute(id, ev));
 });
 </script>
+<script src="/token.js" type="module"></script>
 </body>
 </html>

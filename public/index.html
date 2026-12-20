@@ -28,6 +28,7 @@
 <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" as="image" href="/img/temple.webp">
+<link rel="stylesheet" href="/token.css">
 </head>
 <body>
 
@@ -42,7 +43,7 @@
     <a href="#plans">Plans</a>
     <a href="/providers.html">For providers</a>
   </nav>
-  <a class="btn btn-dark" href="#status">View status</a>
+  <div class="nav-right"><div class="nav-social js-social"></div><a class="btn btn-dark" href="#status">View status</a></div>
 </header>
 
 <main id="top">
@@ -435,10 +436,12 @@
   </section>
 </main>
 
+<section class="bb js-bb" id="buyback" hidden></section>
+
 <footer class="foot">
   <div class="foot-row">
     <p class="mono">The touchstone for AI models.</p>
-    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#status">Status</a><a href="#roles">Take part</a><a href="#" class="js-x">X</a></nav>
+    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#status">Status</a><a href="#roles">Take part</a><a href="https://x.com/kyroneagent" class="js-x" target="_blank" rel="noopener">X</a><a href="https://github.com/kyronehq/kyrone" class="js-gh" target="_blank" rel="noopener">GitHub</a></nav>
   </div>
   <div class="foot-row small">
     <span class="mono xs">© <span class="js-year">2026</span> Kyrone</span>
@@ -448,5 +451,6 @@
 
 <script src="/app.js" type="module"></script>
 <script src="/demos.js" type="module"></script>
+<script src="/token.js" type="module"></script>
 </body>
 </html>

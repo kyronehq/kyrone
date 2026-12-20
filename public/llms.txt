@@ -25,6 +25,12 @@
 - Providers: https://kyrone.org/providers.html (stake, top up, exit, dispute).
 - Hunters: "Run a Scan" on the home page (wallet signature only, no transaction); share of slashed stakes.
 
+## Links
+- X: https://x.com/kyroneagent
+- GitHub (code, contracts, tests): https://github.com/kyronehq/kyrone
+- Token: not launched yet. The contract address will appear on the site and at https://kyrone.org/api/token (live: true) at launch, never in DMs.
+- Buyback & burn log (amounts read from each transaction receipt): https://kyrone.org/api/token
+
 ## Holder plans (coming with the token)
 No subscription: levels unlock by holding the token (checked by wallet signature, held 24h+). Features only, not an investment, no promise of returns. Verdicts, raw data and badges stay free for everyone.
 - Observer (0): status board, raw data, result pages, 1 Scan/day

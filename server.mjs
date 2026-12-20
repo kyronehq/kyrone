@@ -8,6 +8,7 @@ import { verifyMessage, getAddress } from 'ethers';
 import { loadEnv, ROOT, DATA, PARAMS, MODELS, chainConfig } from './engine/lib/config.mjs';
 loadEnv();
 const E = await import('./engine/lib/epoch.mjs');
+const T = await import('./engine/lib/token.mjs');
 
 const PUB = join(ROOT, 'public');
 const PUBLIC_DATA = join(DATA, 'public');           // only published epoch data is ever served
@@ -158,6 +159,26 @@ async function handleProof(res) {
   });
 }
 
+// ---------------------------------------------------------------- studio (owner only, key in data/secrets.json)
+// GET  /api/studio                 settings + public view
+// POST /api/studio                 {ca?, symbol?, buy?, chart?, x?, github?}
+// POST /api/studio/entry           {kind: buyback|burn, tx, note?}  → amount read from the receipt on-chain
+// POST /api/studio/entry/delete    {id}
+async function handleStudio(req, res, path) {
+  try {
+    await T.gate(req);
+    if (req.method === 'GET' && path === '/api/studio') return send(res, 200, await T.status());
+    if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed.' });
+    let body; try { body = JSON.parse(await readBody(req)); } catch { return send(res, 400, { error: 'Invalid request.' }); }
+    if (path === '/api/studio') { await T.saveConfig(body); return send(res, 200, await T.status()); }
+    if (path === '/api/studio/entry') { const e = await T.addEntry(body); return send(res, 201, { entry: e, ...(await T.status()) }); }
+    if (path === '/api/studio/entry/delete') { await T.removeEntry(String(body.id || '')); return send(res, 200, await T.status()); }
+    return send(res, 404, { error: 'Not found' });
+  } catch (e) {
+    return send(res, e.status || 500, { error: e.status ? e.message : 'Server error' });
+  }
+}
+
 // ---------------------------------------------------------------- server
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -200,6 +221,8 @@ const server = http.createServer(async (req, res) => {
       list.push({ email, at: new Date().toISOString() }); await writeJson(WAITLIST, list);
       return send(res, 201, { ok: true });
     }
+    if (path === '/api/token') return send(res, 200, await T.publicView());
+    if (path.startsWith('/api/studio')) return handleStudio(req, res, path);
     if (path.startsWith('/api/')) return send(res, 404, { error: 'Not found' });
 
     // published epoch data: /data/epochs/<id>/<file>  → data/public/epochs/<id>/<file>

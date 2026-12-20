@@ -4,7 +4,7 @@
 
 The same prompts go to a provider's endpoint and to the model maker's own API. The answers are compared statistically, and the verdicts are posted on Robinhood Chain (chain id 4663).
 
-Live: **https://kyrone.org** · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://kyrone.org/llms.txt)
+Live: **https://kyrone.org** · X [@kyroneagent](https://x.com/kyroneagent) · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://kyrone.org/llms.txt)
 
 ## How a verdict is made
 
@@ -53,6 +53,11 @@ npm run doctor                   # what is configured (never prints secrets)
 ```
 
 Operator commands: `npm run engine -- targets | open [days] | house [n] | close | settle | hunters <epoch> | smoke [model] [n] | status`.
+
+## Token page and studio
+
+- `GET /api/token` is public: CA (once set), links, burned share of supply, and the buyback & burn log.
+- `/studio.html` is the owner's panel (key in `data/secrets.json`, created on first run): set the CA and links, draft the CA post for X, and log buybacks and burns. A log entry is only a transaction hash; the server reads the receipt on Robinhood Chain and records the amount that actually moved. The studio never holds a wallet key and never sends a transaction.
 
 ## Trust points, stated openly
 
