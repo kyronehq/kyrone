@@ -1,0 +1,66 @@
+# Kyrone
+
+**The touchstone for AI models.** Kyrone checks whether the model behind a third-party AI API is the one you pay for.
+
+The same prompts go to a provider's endpoint and to the model maker's own API. The answers are compared statistically, and the verdicts are posted on Robinhood Chain (chain id 4663).
+
+Live: **https://kyrone.org** · status board, raw data, on-chain links · machine-readable summary at [`/llms.txt`](https://kyrone.org/llms.txt)
+
+## How a verdict is made
+
+- **Probes.** Every epoch uses a fresh probe set (maths, code output, strict JSON, logic, counting, facts) generated from a secret seed. The set's hash is committed on-chain when the epoch opens; the set itself is revealed at close, so nobody can change the test afterwards.
+- **Calls.** Each probe goes to the target endpoint and twice to the maker's reference API, at the same time. `temperature 0`, `top_p 1`, fixed `max_tokens`. OpenRouter calls pin the provider with `allow_fallbacks: false`. Access is bought the normal way, like any user.
+- **Test 1, similarity.** Exact match, first-8-token agreement and character 3-gram cosine. Gap = sim(ref, ref) − sim(target, ref). One-sided paired sign-flip permutation, 20 000 rounds, seeded.
+- **Test 2, embeddings.** Deterministic hashed n-gram embedding (256 dims), linear-kernel MMD on paired answers, sign-flip permutation, 4 000 rounds.
+- **Decision.** Combined p = Bonferroni (2 × min).
+  `match` p ≥ 0.01 · `inconclusive` p < 0.01 · `mismatch` p < 0.001 **and** ≥ 200 probes **and** ≥ 3 independent hunters · `pending` under 30 probes.
+- **Validation first.** A model only enters an epoch after the detector passes on it: reference vs itself must match, a different model must be caught (`engine/validate.mjs`).
+- **Records.** Every call is committed in a Merkle `dataRoot` and published with the raw answers after the reveal.
+
+## Contracts (Robinhood Chain, 4663)
+
+| Contract | Address |
+|---|---|
+| ProviderRegistry | `0x265c57dD0D84b7EC0E8624078961161814738489` |
+| EpochBook | `0x8C8cA6B16A59FA95c43583Db32409f393336CDA2` |
+| Verdicts | `0x90A46124B00B7fB1B2b4F39C2ceB04B6A41a4c8f` |
+
+Providers stake USDG to be listed; a confirmed mismatch is slashed and shared with the hunters whose probes found it. Source in [`chain/contracts`](chain/contracts), addresses in [`chain/deploy-4663.json`](chain/deploy-4663.json).
+
+## Layout
+
+```
+server.mjs        web + JSON API (no build step)
+public/           the site
+engine/
+  lib/            config, probes, llm, runner, stats, merkle, chain, epoch, store
+  cli.mjs         operator commands
+  keeper.mjs      the loop: open, house runs, close, settle
+  validate.mjs    detector check before any model is listed
+  test/           unit + end-to-end (local chain + mock API)
+chain/            Solidity contracts, Hardhat tests, deploy script
+```
+
+## Run it
+
+```
+npm install && (cd chain && npm install && npx hardhat compile)
+npm test                         # engine: unit + end-to-end on a local chain with a mock API
+(cd chain && npx hardhat test)   # contracts
+cp .env.example .env             # add an OpenRouter key to run real checks
+npm start                        # http://localhost:5995
+npm run doctor                   # what is configured (never prints secrets)
+```
+
+Operator commands: `npm run engine -- targets | open [days] | house [n] | close | settle | hunters <epoch> | smoke [model] [n] | status`.
+
+## Trust points, stated openly
+
+- The aggregator computes verdicts off-chain and posts them; the raw data is public so anyone can recompute.
+- An arbiter resolves disputes. The owner can rotate roles.
+- The contracts are not audited.
+- Kyrone is a test for AI models. It is not an investment and makes no promise of returns.
+
+## License
+
+MIT

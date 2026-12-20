@@ -1,0 +1,9 @@
+node_modules/
+data/
+.env
+*.key
+_lume-backup/
+chain/node_modules/
+chain/artifacts/
+chain/cache/
+chain/deploy-31337.json
